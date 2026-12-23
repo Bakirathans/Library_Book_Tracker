@@ -32,5 +32,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/library-book-tracker:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/library-book-tracker:${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/book-tracker:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/book-tracker:${{ github.sha }}
