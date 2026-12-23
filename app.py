@@ -24,6 +24,12 @@ PAGE = """
       --muted: #64748b;
       --accent: #2867c7;
       --accent-dark: #1d4f9a;
+      --teal: #087f8c;
+      --teal-dark: #06636d;
+      --violet: #7251a3;
+      --violet-dark: #593d83;
+      --coral: #c65d3b;
+      --coral-dark: #a4482c;
       --line: #e4eaf2;
       --surface: #fff;
     }
@@ -63,6 +69,15 @@ PAGE = """
     header p { margin: 6px 0 0; color: #dcecff; }
     main { width: min(1100px, 100%); margin: 30px auto; padding: 0 20px; }
     h2 { margin: 0 0 18px; font-size: 1.2rem; letter-spacing: -.02em; }
+    h2::before {
+      display: inline-block;
+      width: 5px;
+      height: 1.05em;
+      margin: 0 10px -2px 0;
+      border-radius: 5px;
+      background: var(--panel-accent, var(--accent));
+      content: "";
+    }
     .panel {
       margin-bottom: 22px;
       padding: clamp(18px, 3vw, 26px);
@@ -71,6 +86,9 @@ PAGE = """
       background: var(--surface);
       box-shadow: 0 8px 26px #1e3a5f0d;
     }
+    .panel--add { --panel-accent: var(--coral); }
+    .panel--search { --panel-accent: var(--teal); }
+    .panel--collection { --panel-accent: var(--violet); }
     form.inline { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
     form.inline > div { flex: 1 1 200px; }
     label { display: block; margin-bottom: 6px; color: #52647a; font-size: .82rem; font-weight: 650; }
@@ -105,6 +123,12 @@ PAGE = """
     }
     button:hover, .button:hover { transform: translateY(-1px); background: var(--accent-dark); box-shadow: 0 5px 12px #1d4f9a2b; }
     button:focus-visible, .button:focus-visible { outline: 3px solid #78a8f3; outline-offset: 2px; }
+    .add-button { background: var(--coral); }
+    .add-button:hover { background: var(--coral-dark); }
+    .filter-button { background: var(--teal); }
+    .filter-button:hover { background: var(--teal-dark); }
+    .reset-button { background: var(--violet); }
+    .reset-button:hover { background: var(--violet-dark); }
     .return { background: #21845a; } .return:hover { background: #176b47; }
     .danger { background: #b42318; } .danger:hover { background: #8f1b13; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 11px; }
@@ -143,27 +167,27 @@ PAGE = """
     {% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}
   {% endwith %}
 
-  <section class="panel">
+  <section class="panel panel--add">
     <h2>Add a book</h2>
     <form class="inline" method="post" action="{{ url_for('add_book') }}">
       <div><label for="title">Book title</label><input id="title" name="title" maxlength="150" required></div>
       <div><label for="author">Author</label><input id="author" name="author" maxlength="120"></div>
-      <button type="submit">Add book</button>
+    <button class="add-button" type="submit">Add book</button>
     </form>
   </section>
 
-  <section class="panel">
+  <section class="panel panel--search">
     <h2>Find books</h2>
     <form class="inline" method="get" action="{{ url_for('index') }}">
       <div><label for="q">Search by title</label><input id="q" name="q" value="{{ query }}" placeholder="Enter a title"></div>
       <button type="submit">Search</button>
-      <a class="button" href="{{ url_for('index', available='1') }}">Available books</a>
-      <a class="button" href="{{ url_for('index') }}">Show all</a>
+    <a class="button filter-button" href="{{ url_for('index', available='1') }}">Available books</a>
+    <a class="button reset-button" href="{{ url_for('index') }}">Show all</a>
     </form>
     <p class="muted">{{ books|length }} book(s) shown</p>
   </section>
 
-  <section class="panel">
+  <section class="panel panel--collection">
     <h2>Book collection</h2>
     {% if books %}
     <div class="table-wrap">
