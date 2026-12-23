@@ -18,30 +18,126 @@ PAGE = """
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Library Book Tracker</title>
   <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2b3a;
+      --muted: #64748b;
+      --accent: #2867c7;
+      --accent-dark: #1d4f9a;
+      --line: #e4eaf2;
+      --surface: #fff;
+    }
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #202938; }
-    header { background: #243b53; color: white; padding: 22px max(5%, calc((100% - 1100px)/2)); }
-    main { max-width: 1100px; margin: 28px auto; padding: 0 18px; }
-    h1 { margin: 0; } h2 { margin-top: 0; }
-    .panel { background: white; padding: 22px; border-radius: 10px; margin-bottom: 22px; box-shadow: 0 2px 8px #0000000c; }
-    form.inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
-    label { display: block; font-size: 13px; margin-bottom: 5px; color: #52606d; }
-    input { padding: 10px; border: 1px solid #cbd2d9; border-radius: 6px; min-width: 180px; }
-    button, .button { border: 0; border-radius: 6px; padding: 10px 14px; background: #1769aa; color: white; cursor: pointer; text-decoration: none; }
-    button:hover, .button:hover { background: #0f5285; }
-    .return { background: #238636; } .return:hover { background: #196c2e; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 10%, #e4efff 0, transparent 34rem),
+        #f4f7fb;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(26px, 5vw, 48px) max(5%, calc((100% - 1100px)/2));
+      color: white;
+      background: linear-gradient(120deg, #173b68, #2867a8 62%, #4386b5);
+      box-shadow: 0 12px 32px #173b6826;
+      isolation: isolate;
+    }
+    header::after {
+      position: absolute;
+      z-index: -1;
+      top: -110px;
+      right: max(6%, calc((100% - 1100px)/2));
+      width: 260px;
+      height: 260px;
+      border: 1px solid #ffffff36;
+      border-radius: 50%;
+      box-shadow: 0 0 0 26px #ffffff0d, 0 0 0 54px #ffffff0a;
+      content: "";
+    }
+    h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.04em; }
+    header p { margin: 6px 0 0; color: #dcecff; }
+    main { width: min(1100px, 100%); margin: 30px auto; padding: 0 20px; }
+    h2 { margin: 0 0 18px; font-size: 1.2rem; letter-spacing: -.02em; }
+    .panel {
+      margin-bottom: 22px;
+      padding: clamp(18px, 3vw, 26px);
+      border: 1px solid #e8edf4;
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 8px 26px #1e3a5f0d;
+    }
+    form.inline { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+    form.inline > div { flex: 1 1 200px; }
+    label { display: block; margin-bottom: 6px; color: #52647a; font-size: .82rem; font-weight: 650; }
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 13px;
+      border: 1px solid #ced8e5;
+      border-radius: 9px;
+      background: #fbfdff;
+      color: var(--ink);
+      font: inherit;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    input:focus { outline: none; border-color: var(--accent); background: white; box-shadow: 0 0 0 3px #2867c71c; }
+    button, .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 650;
+      text-align: center;
+      text-decoration: none;
+      transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    button:hover, .button:hover { transform: translateY(-1px); background: var(--accent-dark); box-shadow: 0 5px 12px #1d4f9a2b; }
+    button:focus-visible, .button:focus-visible { outline: 3px solid #78a8f3; outline-offset: 2px; }
+    .return { background: #21845a; } .return:hover { background: #176b47; }
     .danger { background: #b42318; } .danger:hover { background: #8f1b13; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: 12px 9px; border-bottom: 1px solid #e4e7eb; }
-    th { color: #52606d; font-size: 13px; }
-    .status { font-weight: bold; } .available { color: #238636; } .issued { color: #b42318; }
-    .flash { padding: 11px; background: #e8f3ff; border-radius: 6px; margin-bottom: 15px; }
-    .muted { color: #627d98; } .actions { display: flex; gap: 7px; }
-    @media (max-width: 650px) { table { font-size: 13px; } th, td { padding: 8px 4px; } input { min-width: 130px; } }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 11px; }
+    table { width: 100%; min-width: 580px; border-collapse: collapse; }
+    th, td { padding: 13px 15px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: #f7f9fc; color: #52647a; font-size: .78rem; font-weight: 700; letter-spacing: .045em; text-transform: uppercase; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr { transition: background .15s ease; }
+    tbody tr:hover { background: #f8fbff; }
+    td form { margin: 0; }
+    td button { min-height: 36px; padding: 7px 13px; font-size: .9rem; }
+    .status { display: inline-flex; align-items: center; gap: 7px; font-size: .88rem; font-weight: 700; }
+    .status::before { width: 8px; height: 8px; border-radius: 50%; background: currentColor; content: ""; }
+    .available { color: #18764d; } .issued { color: #b42318; }
+    .flash { margin-bottom: 16px; padding: 12px 15px; border: 1px solid #bfdbfe; border-left: 4px solid var(--accent); border-radius: 9px; background: #eff6ff; color: #234976; }
+    .muted { color: var(--muted); }
+    section .muted { margin: 14px 0 0; font-size: .9rem; }
+    @media (max-width: 600px) {
+      header { padding: 28px 20px; }
+      header::after { right: -100px; }
+      main { margin: 20px auto; padding: 0 14px; }
+      .panel { margin-bottom: 16px; border-radius: 13px; }
+      form.inline > div { flex-basis: 100%; }
+      form.inline > button, form.inline > .button { flex: 1 1 auto; }
+      th, td { padding: 10px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-<header><h1>Library Book Tracker</h1><p style="margin-bottom:0">Manage books, issues and returns</p></header>
+<header><h1>Library Book Tracker</h1><p>Manage books, issues and returns</p></header>
 <main>
   {% with messages = get_flashed_messages() %}
     {% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}
@@ -70,6 +166,7 @@ PAGE = """
   <section class="panel">
     <h2>Book collection</h2>
     {% if books %}
+    <div class="table-wrap">
     <table>
       <thead><tr><th>Title</th><th>Author</th><th>Status</th><th>Action</th></tr></thead>
       <tbody>
@@ -89,6 +186,7 @@ PAGE = """
       {% endfor %}
       </tbody>
     </table>
+    </div>
     {% else %}
       <p class="muted">No books found. Add a book or change your search.</p>
     {% endif %}
